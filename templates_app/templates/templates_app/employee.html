@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee{% endblock %}
+
+{% block content %}
+<!-- modelform_fragment.html -->
+<h1>Creating Employee</h1>
+<form method="post" action="{% url 'templates_app:employee' %}">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div>
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+        <div class="error">{{ field.errors }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <button type="submit">Save</button>
+</form>
+
+<hr>
+
+<h2>Employee List</h2>
+<table class="contact-table">
+    <thead>
+        <tr>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Email</th>
+            <th>Position</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for emp in employees %}
+        <tr>
+            <td>{{ emp.first_name }}</td>
+            <td>{{ emp.last_name }}</td>
+            <td>{{ emp.email }}</td>
+            <td>{{ emp.position }}</td>
+            <td>
+                <a href="{% url 'templates_app:edit_emp' emp.id %}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{% url 'templates_app:delete_emp' emp.id %}" class="btn btn-sm btn-danger"
+                    onclick="return confirm('Are you sure you want to delete this employee?');">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No employees yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

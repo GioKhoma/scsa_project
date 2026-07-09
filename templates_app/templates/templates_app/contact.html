@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+
+<form method="post" action="{% url 'templates_app:contact' %}">
+    {% csrf_token %}
+
+    <div>
+        <label for="{{ form.name.id_for_label }}">Name:</label>
+        {{ form.name }}
+    </div>
+
+    <div>
+        <label for="{{ form.email.id_for_label }}">Email:</label>
+        {{ form.email }}
+        {% if form.email.errors %}
+        <div class="alert alert-danger">
+            {% for error in form.email.errors %}
+            <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div>
+        <label for="{{ form.message.id_for_label }}">{{ form.message.label}}</label>
+        {{ form.message }}
+    </div>
+
+    <button type="submit">Submit</button>
+</form>
+
+<hr>
+
+<h2>Submitted Contact</h2>
+<table class="contact-table">
+    <thead>
+        <tr>
+            <th style="text-align: left; border-bottom: 1px solid #ccc;">Name</th>
+            <th style="text-align: left; border-bottom: 1px solid #ccc;">Email</th>
+            <th style="text-align: left; border-bottom: 1px solid #ccc;">Message</th>
+            <th style="text-align: left; border-bottom: 1px solid #ccc;">Submitted At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in contacts %}
+        <tr>
+            <td>{{ c.name }}</td>
+            <td>{{ c.email }}</td>
+            <td>{{ c.message|linebreaksbr }}</td>
+            <td>{{ c.created_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="4">No messages yet.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if form.errors.email %}
+{% for error in form.errors.email %}
+{% if "scsa" in error %}
+<!-- Modal Structure -->
+<div id="email-error-modal" class="modal">
+    <div class="modal-content">
+        <p id="email-error-text">მხოლოდ <strong>.scsa</strong> დაბოლოების მქონე ელფოსტებია დაშვებული.</p>
+        <button id="close-modal" class="modal-close">დახურვა</button>
+    </div>
+</div>
+
+<!-- Modal JavaScript -->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const modal = document.getElementById('email-error-modal');
+        const closeBtn = document.getElementById('close-modal');
+        if (modal && closeBtn) {
+            modal.style.display = 'flex';
+            closeBtn.addEventListener('click', function () {
+                modal.style.display = 'none';
+            });
+            window.addEventListener('click', function (event) {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endfor %}
+{% endif %}
+
+{% endblock %}

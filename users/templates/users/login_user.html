@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+
+{% if user.is_authenticated %}
+<h1>You Are Already Logged In</h1>
+<a href="{% url 'templates_app:home' %}">Back To Home Page</a>
+{% else %}
+<div class="container">
+    <div class="login-box">
+        <h2>Login</h2>
+
+        <form method="post" action="{% url 'users:login_user' %}">
+            {% csrf_token %}
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+                {% for field in form %}
+                {% for error in field.errors %}
+                <p>{{ field.label }} - {{ error }}</p>
+                {% endfor %}
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="exampleInputEmail1">{{ form.username.label }}</label>
+                <!-- <input type="text" class="form-control" id="exampleInputEmail1" aria-describedby="emailHelp" placeholder="Enter username" name="username"> -->
+                {{ form.username }}
+            </div>
+            <div class="form-group">
+                <label for="exampleInputPassword1">Password</label>
+                <!-- <input type="password" class="form-control" id="exampleInputPassword1" placeholder="Password" name="password"> -->
+                {{ form.password }}
+            </div>
+            <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="exampleCheck1">
+                <label class="form-check-label" for="exampleCheck1">Check me out</label>
+            </div>
+            <button type="submit" class="btn btn-primary">Log In</button>
+        </form>
+
+
+    </div>
+</div>
+{% endif %}
+{% endblock %}

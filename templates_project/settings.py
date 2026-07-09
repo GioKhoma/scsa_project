@@ -23,9 +23,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-*l!3kzmx6%d+fcxqvx_c7s(t775%@j8p=wizy7b^llp)f858hr'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["*"]
 
 
 # Application definition
@@ -38,10 +38,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'templates_app',
+    'users',
+
+    'django_celery_beat',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -55,7 +59,7 @@ ROOT_URLCONF = 'templates_project.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [ BASE_DIR / 'templates' ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -105,7 +109,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tbilisi'
 
 USE_I18N = True
 
@@ -121,3 +125,61 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+
+LOGIN_URL = 'users:login_user'
+
+AUTH_USER_MODEL = 'users.CustomUser'
+
+
+# Email backend for dev/test
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # For testing, prints email to console
+DEFAULT_FROM_EMAIL = 'webmaster@example.com'
+
+# Token expires after 1 hour (3600 seconds)
+from datetime import timedelta
+
+PASSWORD_RESET_TIMEOUT = 3600 
+
+### REDIS and CELERY configuration
+
+CELERY_BROKER_URL = 'redis://default:CutTNPxOmwlfQoGeTAFTfRhCcnXbkKIQ@hayabusa.proxy.rlwy.net:41231'
+
+CELERY_ACCEPT_CONTENT = ['json']
+
+CELERY_TASK_SERIALIZER = 'json'
+
+
+
+CELERY_TIMEZONE = 'Asia/Tbilisi'
+CELERY_ENABLE_UTC = False
+
+from celery.schedules import crontab
+from datetime import timedelta
+
+CELERY_BEAT_SCHEDULE = {
+    'run-every-10-seconds': {
+        'task': 'users.tasks.check_inactive_users',
+        'schedule': timedelta(seconds=10),
+        'args': (),
+    },
+}
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://scsa-project-1.onrender.com",
+    "https://scsa-project-2.onrender.com",
+    "https://scsa-project-3.onrender.com",
+    "https://scsa-project-4.onrender.com",
+]
+

@@ -1,13 +1,15 @@
-{% extends 'templates_app/base.html' %}
+{% extends 'base.html' %}
+
 {% block title %}Home{% endblock %}
+
 {% block content %}
     {% include "templates_app/notification.html" %}
 
     <h2>Welcome {{ user_name|default:", Guest" }}</h2>
 
-    {% if is_admin %}
-        <p>You have admin access.</p>
+    {% if is_giorgi %}
+        <p>You are Giorgi.</p>
     {% else %}
-        <p>You are a regular user.</p>
+        <p>You are not Giorgi.</p>
     {% endif %}
 {% endblock %}
