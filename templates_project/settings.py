@@ -177,7 +177,8 @@ STORAGES = {
 }
 
 CSRF_TRUSTED_ORIGINS = [
-    "https://scsa-project-hosting.onrender.com",
+    "https://scsa-project.onrender.com",
+    "https://scsa-project-1.onrender.com",
     "https://scsa-project-2.onrender.com",
 ]
 
